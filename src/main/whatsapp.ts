@@ -68,16 +68,9 @@ function resolveChromePath(): string | undefined {
     join('chrome-win64', 'chrome.exe')
   ])
 
-  // 3) chrome-headless-shell — isolated from the user's everyday Chrome and
-  // purpose-built for automation. Preferred over system Chrome, which can hang
-  // when the user already has Chrome open (we always run headless anyway).
-  scan(join(cache, 'chrome-headless-shell'), [
-    join('chrome-headless-shell-mac-arm64', 'chrome-headless-shell'),
-    join('chrome-headless-shell-mac-x64', 'chrome-headless-shell'),
-    join('chrome-headless-shell-linux64', 'chrome-headless-shell')
-  ])
-
-  // 4) system browsers (last resort)
+  // 3) system browsers — a FULL Chrome is far more stable for WhatsApp Web's heavy
+  // app than chrome-headless-shell (which reloads/detaches under load). We run it
+  // headless with its own isolated profile, so it never touches the user's Chrome.
   candidates.push(
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -88,6 +81,13 @@ function resolveChromePath(): string | undefined {
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
   )
+
+  // 4) chrome-headless-shell (last resort — lighter but less stable for WA Web)
+  scan(join(cache, 'chrome-headless-shell'), [
+    join('chrome-headless-shell-mac-arm64', 'chrome-headless-shell'),
+    join('chrome-headless-shell-mac-x64', 'chrome-headless-shell'),
+    join('chrome-headless-shell-linux64', 'chrome-headless-shell')
+  ])
 
   return firstExisting(candidates)
 }
@@ -188,6 +188,12 @@ export class WhatsAppManager {
         clientId: this.clientId(account),
         dataPath: this.sessionDir
       }),
+      // Write the WhatsApp Web version cache to a writable location. Inside a packaged
+      // app the bundle is read-only, so the library's default "./.wwebjs_cache" fails.
+      webVersionCache: {
+        type: 'local',
+        path: join(app.getPath('userData'), 'wa-web-cache')
+      },
       puppeteer: {
         headless: true,
         ...(executablePath ? { executablePath } : {}),

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root{
+    --orange:#FFA103; --orange-ink:#B37302; --orange-soft:#FFF4DD;
+    --ink:#161513; --bg:#FAFAF8; --surface:#FFFFFF; --line:#EDECE8; --line-strong:#DEDCD6;
+    --muted:#918F8A; --sub:#5E5C57; --text2:#38362F;
+    --green:#20A968; --green-ink:#0F7A4B; --green-soft:#E7F6EF;
+    --amber:#E7A523; --amber-ink:#8A5E00; --amber-soft:#FBF2DA;
+    --red:#E45757; --red-ink:#B02C2C; --blue:#287BEA;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Geist','Helvetica Neue',Arial,system-ui,sans-serif;color:var(--ink);font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{padding:0 2mm}
+  h1{font-size:22pt;font-weight:700;letter-spacing:-.02em;margin:0 0 4pt}
+  h2{font-size:14pt;font-weight:700;margin:18pt 0 6pt;padding-bottom:4pt;border-bottom:2px solid var(--orange)}
+  h3{font-size:11pt;font-weight:700;margin:11pt 0 3pt;color:var(--text2)}
+  p{margin:0 0 7pt;color:var(--text2)}
+  ul{margin:0 0 8pt;padding-left:16pt} li{margin:0 0 3pt;color:var(--text2)}
+  strong{color:var(--ink)}
+  .lead{font-size:11pt;color:var(--sub)}
+  .cover{display:flex;align-items:center;gap:14px;padding-bottom:12pt;border-bottom:1px solid var(--line);margin-bottom:6pt}
+  .cover img{width:46px;height:46px}
+  .cover .t1{font-size:13pt;font-weight:700;line-height:1.15}
+  .cover .t2{font-size:9.5pt;color:var(--muted)}
+  .badge{display:inline-block;font-size:8pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--orange-ink);background:var(--orange-soft);border:1px solid var(--orange);border-radius:20px;padding:2pt 8pt}
+  .foot{color:var(--muted);font-size:8pt}
+  .analogy{background:var(--orange-soft);border:1px solid var(--orange);border-radius:8px;padding:9pt 12pt;margin:8pt 0;font-size:10pt}
+  .analogy b{color:var(--orange-ink)}
+  .note{background:var(--green-soft);border:1px solid #BBE6CF;border-radius:8px;padding:9pt 12pt;margin:8pt 0;font-size:10pt;color:var(--green-ink)}
+  .diagram{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10pt;margin:8pt 0;text-align:center}
+  .diagram .cap{font-size:8.5pt;color:var(--muted);margin-top:4pt}
+  table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;font-size:9.5pt}
+  th{background:#F3F2EE;text-align:left;padding:6pt 8pt;border:1px solid var(--line-strong);font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em;color:var(--sub)}
+  td{padding:6pt 8pt;border:1px solid var(--line);vertical-align:top;color:var(--text2)}
+  td strong{color:var(--ink)}
+  .avoidbreak{break-inside:avoid} h2,h3{break-after:avoid}
+  .pagebreak{break-before:page}
+  svg text{font-family:'Geist','Helvetica Neue',Arial,sans-serif}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <img src="{{LOGO}}" alt="CipherSchools" />
+    <div style="flex:1">
+      <div class="t1">CipherSchools</div>
+      <div class="t2">WhatsApp Broadcast Tool</div>
+    </div>
+    <div style="text-align:right">
+      <span class="badge">System Design</span><br/>
+      <span class="foot">Plain-language · Updated 7 October 2026</span>
+    </div>
+  </div>
+
+  <h1>System Design &amp; How It Works</h1>
+  <p class="lead">Written so anyone — technical or not — can understand the whole system. It covers what the app is, the pieces it's made of, where your data lives, and the exact step-by-step processes for setting it up and sending a broadcast.</p>
+
+  <h2>1. What this is, in one picture</h2>
+  <p>The tool is a <strong>desktop app</strong> that lives on one person's computer. Inside it, three things work together: the <strong>screens you click</strong>, a <strong>hidden helper</strong> that quietly runs WhatsApp Web for you, and a <strong>local filing cabinet</strong> that remembers your groups, lists and history. When you hit "Send", the hidden helper opens each group and posts your message — exactly as a person would, just much faster.</p>
+
+  <div class="diagram avoidbreak">
+    <svg viewBox="0 0 720 340" width="100%" style="max-width:640px">
+      <!-- operator -->
+      <circle cx="56" cy="150" r="20" fill="#fff" stroke="#38362F" stroke-width="2"/>
+      <circle cx="56" cy="143" r="7" fill="#38362F"/>
+      <path d="M40 163 q16 -16 32 0" fill="none" stroke="#38362F" stroke-width="2"/>
+      <text x="56" y="192" font-size="11" fill="#5E5C57" text-anchor="middle">Ops member</text>
+      <path d="M80 150 h34" stroke="#918F8A" stroke-width="2" marker-end="url(#ar)"/>
+
+      <!-- app box -->
+      <rect x="122" y="40" width="360" height="230" rx="14" fill="#FAFAF8" stroke="#FFA103" stroke-width="2"/>
+      <text x="302" y="60" font-size="12" font-weight="700" fill="#161513" text-anchor="middle">The desktop app (one computer)</text>
+
+      <rect x="142" y="78" width="150" height="56" rx="9" fill="#fff" stroke="#DEDCD6"/>
+      <text x="217" y="100" font-size="11" font-weight="700" fill="#161513" text-anchor="middle">Screens (UI)</text>
+      <text x="217" y="117" font-size="9" fill="#5E5C57" text-anchor="middle">compose, lists, history</text>
+
+      <rect x="312" y="78" width="150" height="56" rx="9" fill="#FFF4DD" stroke="#FFA103"/>
+      <text x="387" y="100" font-size="11" font-weight="700" fill="#B37302" text-anchor="middle">Send engine</text>
+      <text x="387" y="117" font-size="9" fill="#8A5E00" text-anchor="middle">loops, throttles</text>
+
+      <rect x="142" y="150" width="150" height="56" rx="9" fill="#fff" stroke="#DEDCD6"/>
+      <text x="217" y="172" font-size="11" font-weight="700" fill="#161513" text-anchor="middle">Local storage</text>
+      <text x="217" y="189" font-size="9" fill="#5E5C57" text-anchor="middle">groups · lists · history</text>
+
+      <rect x="312" y="150" width="150" height="56" rx="9" fill="#fff" stroke="#DEDCD6"/>
+      <text x="387" y="169" font-size="11" font-weight="700" fill="#161513" text-anchor="middle">Hidden browser</text>
+      <text x="387" y="185" font-size="9" fill="#5E5C57" text-anchor="middle">runs WhatsApp Web</text>
+      <text x="387" y="198" font-size="9" fill="#5E5C57" text-anchor="middle">(invisible)</text>
+
+      <!-- internal arrows -->
+      <path d="M292 106 h20" stroke="#918F8A" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M387 134 v16" stroke="#918F8A" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M292 178 h20" stroke="#918F8A" stroke-width="2" marker-end="url(#ar)"/>
+
+      <text x="302" y="250" font-size="9" fill="#918F8A" text-anchor="middle">Everything above stays on this machine — nothing goes to a third party.</text>
+
+      <!-- whatsapp -->
+      <path d="M482 178 h40" stroke="#20A968" stroke-width="2" marker-end="url(#arg)"/>
+      <rect x="524" y="120" width="150" height="110" rx="12" fill="#E7F6EF" stroke="#20A968"/>
+      <text x="599" y="150" font-size="11" font-weight="700" fill="#0F7A4B" text-anchor="middle">WhatsApp</text>
+      <text x="599" y="168" font-size="9" fill="#0F7A4B" text-anchor="middle">your real groups</text>
+      <text x="599" y="186" font-size="9" fill="#0F7A4B" text-anchor="middle">(Business &amp;</text>
+      <text x="599" y="199" font-size="9" fill="#0F7A4B" text-anchor="middle">Personal)</text>
+
+      <defs>
+        <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#918F8A"/></marker>
+        <marker id="arg" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#20A968"/></marker>
+      </defs>
+    </svg>
+    <div class="cap">The whole system at a glance. The app drives a hidden WhatsApp Web session to post into your real groups.</div>
+  </div>
+
+  <div class="analogy"><b>Simple analogy.</b> Think of a very fast, very careful assistant sitting at a laptop that's already logged into your WhatsApp Web. You hand them one note and a list of groups; they open each group and paste the note, pausing a moment between each so it looks natural — then hand you a checklist of what went out.</div>
+
+  <h2>2. The pieces, explained</h2>
+  <table class="avoidbreak">
+    <tr><th>Piece</th><th>What it does (plain language)</th></tr>
+    <tr><td><strong>Screens (the app window)</strong></td><td>What you see and click — five simple screens: Send Broadcast, Manage Lists, Manage Groups, Send History, Account Setup.</td></tr>
+    <tr><td><strong>Hidden browser</strong></td><td>An invisible copy of Chrome running WhatsApp Web, logged into your account. You never see it; the app controls it for you.</td></tr>
+    <tr><td><strong>Send engine</strong></td><td>The part that takes your message + a list and posts to each group one by one, waiting a short random moment between each.</td></tr>
+    <tr><td><strong>Local storage</strong></td><td>A small file on your computer that remembers your groups, your friendly names, your lists, your default list, and your send history.</td></tr>
+    <tr><td><strong>Two accounts, side by side</strong></td><td>Business and Personal are kept completely separate — their own login, groups, lists and history. Switching accounts switches everything.</td></tr>
+  </table>
+
+  <h2>3. Where your data lives (privacy)</h2>
+  <div class="note"><strong>Everything stays on your machine.</strong> Your WhatsApp login, your group names, your lists and your message history are all stored locally on the computer running the app. Nothing is uploaded to CipherSchools servers or any third-party service. Each ops member runs their own private copy.</div>
+  <ul>
+    <li><strong>Your login</strong> is saved locally (like "stay signed in" on WhatsApp Web), so you don't rescan the QR every time.</li>
+    <li><strong>Your groups, lists and history</strong> live in a small data file in your user folder.</li>
+    <li><strong>"Log out"</strong> on an account ends its WhatsApp session and clears its saved login from the machine.</li>
+  </ul>
+
+  <div class="pagebreak"></div>
+  <h2>4. Process A — First-time setup</h2>
+  <p>A one-time setup per account. After this, daily use is just "compose and send".</p>
+  <div class="diagram avoidbreak">
+    <svg viewBox="0 0 720 120" width="100%" style="max-width:680px">
+      <!-- 4 steps -->
+      <g>
+        <rect x="8" y="30" width="150" height="60" rx="10" fill="#FFF4DD" stroke="#FFA103"/>
+        <text x="83" y="55" font-size="10.5" font-weight="700" fill="#B37302" text-anchor="middle">1. Link account</text>
+        <text x="83" y="72" font-size="9" fill="#8A5E00" text-anchor="middle">scan the QR code</text>
+      </g>
+      <path d="M160 60 h26" stroke="#918F8A" stroke-width="2" marker-end="url(#a2)"/>
+      <g>
+        <rect x="188" y="30" width="150" height="60" rx="10" fill="#fff" stroke="#DEDCD6"/>
+        <text x="263" y="55" font-size="10.5" font-weight="700" fill="#161513" text-anchor="middle">2. Sync groups</text>
+        <text x="263" y="72" font-size="9" fill="#5E5C57" text-anchor="middle">pull your groups in</text>
+      </g>
+      <path d="M340 60 h26" stroke="#918F8A" stroke-width="2" marker-end="url(#a2)"/>
+      <g>
+        <rect x="368" y="30" width="150" height="60" rx="10" fill="#fff" stroke="#DEDCD6"/>
+        <text x="443" y="55" font-size="10.5" font-weight="700" fill="#161513" text-anchor="middle">3. Rename &amp; list</text>
+        <text x="443" y="72" font-size="9" fill="#5E5C57" text-anchor="middle">tidy names, build lists</text>
+      </g>
+      <path d="M520 60 h26" stroke="#918F8A" stroke-width="2" marker-end="url(#a2)"/>
+      <g>
+        <rect x="548" y="30" width="160" height="60" rx="10" fill="#E7F6EF" stroke="#20A968"/>
+        <text x="628" y="55" font-size="10.5" font-weight="700" fill="#0F7A4B" text-anchor="middle">4. Ready to send</text>
+        <text x="628" y="72" font-size="9" fill="#0F7A4B" text-anchor="middle">daily use begins</text>
+      </g>
+      <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#918F8A"/></marker></defs>
+    </svg>
+    <div class="cap">Setup happens once per account; it takes a couple of minutes.</div>
+  </div>
+  <ul>
+    <li><strong>Link account.</strong> Open Account Setup, choose Business or Personal, and scan the QR code with your phone (WhatsApp → Linked Devices → Link a Device). The app saves the session so you stay signed in.</li>
+    <li><strong>Sync groups.</strong> The app pulls in every WhatsApp group that account belongs to.</li>
+    <li><strong>Rename &amp; organize.</strong> Give groups clear names, then build reusable lists (e.g. "Current Semester", "Weekend Batches"). Pick a default list and you're set.</li>
+  </ul>
+
+  <h2>5. Process B — Sending a broadcast (the main flow)</h2>
+  <div class="diagram avoidbreak">
+    <svg viewBox="0 0 720 300" width="100%" style="max-width:660px">
+      <rect x="20" y="20" width="160" height="54" rx="10" fill="#fff" stroke="#DEDCD6"/>
+      <text x="100" y="42" font-size="10.5" font-weight="700" fill="#161513" text-anchor="middle">1. Compose</text>
+      <text x="100" y="59" font-size="9" fill="#5E5C57" text-anchor="middle">pick list, type, attach</text>
+
+      <path d="M180 47 h30" stroke="#918F8A" stroke-width="2" marker-end="url(#a3)"/>
+      <rect x="212" y="20" width="160" height="54" rx="10" fill="#FFF4DD" stroke="#FFA103"/>
+      <text x="292" y="42" font-size="10.5" font-weight="700" fill="#B37302" text-anchor="middle">2. Preview &amp; confirm</text>
+      <text x="292" y="59" font-size="9" fill="#8A5E00" text-anchor="middle">see exact message + groups</text>
+
+      <path d="M372 47 h30" stroke="#918F8A" stroke-width="2" marker-end="url(#a3)"/>
+      <rect x="404" y="20" width="160" height="54" rx="10" fill="#fff" stroke="#DEDCD6"/>
+      <text x="484" y="42" font-size="10.5" font-weight="700" fill="#161513" text-anchor="middle">3. Send engine runs</text>
+      <text x="484" y="59" font-size="9" fill="#5E5C57" text-anchor="middle">one group at a time</text>
+
+      <!-- loop -->
+      <path d="M484 74 v22 h-300 v22" fill="none" stroke="#FFA103" stroke-width="2" marker-end="url(#a3o)"/>
+      <rect x="120" y="118" width="520" height="86" rx="12" fill="#FAFAF8" stroke="#FFA103" stroke-width="1.5"/>
+      <text x="380" y="138" font-size="10" font-weight="700" fill="#B37302" text-anchor="middle">For each group in the list</text>
+
+      <rect x="140" y="150" width="140" height="40" rx="8" fill="#fff" stroke="#DEDCD6"/>
+      <text x="210" y="168" font-size="9.5" fill="#161513" text-anchor="middle">post message</text>
+      <text x="210" y="182" font-size="8.5" fill="#5E5C57" text-anchor="middle">(+ image / PDF)</text>
+      <path d="M280 170 h24" stroke="#918F8A" stroke-width="2" marker-end="url(#a3)"/>
+      <rect x="306" y="150" width="150" height="40" rx="8" fill="#fff" stroke="#DEDCD6"/>
+      <text x="381" y="168" font-size="9.5" fill="#161513" text-anchor="middle">record result</text>
+      <text x="381" y="182" font-size="8.5" fill="#5E5C57" text-anchor="middle">sent / failed</text>
+      <path d="M456 170 h24" stroke="#918F8A" stroke-width="2" marker-end="url(#a3)"/>
+      <rect x="482" y="150" width="140" height="40" rx="8" fill="#fff" stroke="#DEDCD6"/>
+      <text x="552" y="168" font-size="9.5" fill="#161513" text-anchor="middle">short random wait</text>
+      <text x="552" y="182" font-size="8.5" fill="#5E5C57" text-anchor="middle">then next group</text>
+
+      <!-- result -->
+      <path d="M380 204 v20" stroke="#918F8A" stroke-width="2" marker-end="url(#a3)"/>
+      <rect x="220" y="226" width="320" height="52" rx="10" fill="#E7F6EF" stroke="#20A968"/>
+      <text x="380" y="248" font-size="10.5" font-weight="700" fill="#0F7A4B" text-anchor="middle">4. Results summary + saved to history</text>
+      <text x="380" y="265" font-size="9" fill="#0F7A4B" text-anchor="middle">"N delivered, M failed" — failures shown in red</text>
+
+      <defs>
+        <marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#918F8A"/></marker>
+        <marker id="a3o" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#FFA103"/></marker>
+      </defs>
+    </svg>
+    <div class="cap">Every send goes through a mandatory preview; then the engine loops through the list, recording each group's outcome.</div>
+  </div>
+  <ul>
+    <li><strong>Compose.</strong> Pick a list (the default is pre-selected), type your message, optionally attach one image or one PDF.</li>
+    <li><strong>Preview &amp; confirm.</strong> The app shows the exact message bubble, the attachment, and the full list of groups it will post to. Nothing sends until you confirm — this is the main safeguard against wrong content.</li>
+    <li><strong>The engine runs.</strong> It posts to each group one at a time, waits a short random moment between each (to stay natural), and records "sent" or "failed" for every group.</li>
+    <li><strong>Results + history.</strong> You get a summary ("N delivered, M failed"), and the whole broadcast is saved to a searchable history with per-group detail.</li>
+  </ul>
+
+  <h2>6. When something goes wrong (built-in safety nets)</h2>
+  <table class="avoidbreak">
+    <tr><th>Situation</th><th>What the app does</th></tr>
+    <tr><td>One group fails to receive</td><td>It's recorded as "failed" with a reason, in red — and the run <strong>continues</strong> to every other group.</td></tr>
+    <tr><td>WhatsApp Web reloads mid-send</td><td>The engine <strong>waits for it to come back and automatically retries</strong> that group, so a hiccup doesn't drop the batch.</td></tr>
+    <tr><td>The session drops</td><td>The main screen shows a clear amber "needs re-linking" banner; re-linking takes under a minute. The app also auto-recovers on startup.</td></tr>
+    <tr><td>You attach an image to many groups</td><td>The image is <strong>uploaded once</strong> and reused for every group — faster and gentler on WhatsApp.</td></tr>
+  </table>
+
+  <h2>7. Engineering robustness (brief)</h2>
+  <p>WhatsApp Web changes frequently, and automating it reliably is non-trivial. The build includes several resilience measures that make day-to-day use dependable: accurate per-group delivery confirmation, automatic retry on page reloads, upload-once media handling, a startup self-recovery step, and a stable browser configuration chosen specifically for WhatsApp Web's heavy interface. The underlying library is version-pinned, and the adaptations are documented so the tech team can keep it current with low effort.</p>
+
+  <div class="foot" style="margin-top:14pt;border-top:1px solid var(--line);padding-top:6pt">CipherSchools · WhatsApp Broadcast Tool — System Design (plain-language). Internal document.</div>
+</div>
+</body>
+</html>

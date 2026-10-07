@@ -23,7 +23,7 @@ function send(channel: string, payload: unknown): void {
     mainWindow.webContents.send(channel, payload)
   }
 }
-// new changes
+// new change
 const wa = new WhatsAppManager({
   qr: (account, dataUrl) => send(IPC.onQr, { account, dataUrl }),
   status: (account, status, linkedWhen) => {
@@ -91,9 +91,7 @@ function registerIpc(): void {
   ipcMain.handle(IPC.getData, (): AllData => store.all())
 
   ipcMain.handle(IPC.linkAccount, async (_e, account: AccountId) => {
-    // Always force a fresh session so Link / Re-link reliably produces a new QR,
-    // even if a stale client was already running (e.g. from auto-reconnect).
-    await wa.restart(account)
+    await wa.start(account)
     return store.account(account)
   })
 
@@ -245,15 +243,8 @@ function registerIpc(): void {
 function autoReconnect(): void {
   for (const account of ['business', 'personal'] as AccountId[]) {
     const a = store.account(account)
-    // Only auto-reconnect accounts that actually have a saved session on disk.
-    if ((a.status === 'active' || a.status === 'needs_relink') && wa.hasSavedSession(account)) {
+    if (a.status === 'active' || a.status === 'needs_relink') {
       wa.start(account).catch((err) => console.error(`[main] autoReconnect ${account}`, err))
-    } else if (a.status !== 'not_linked') {
-      // Status says linked but no session exists (e.g. cleared) — reflect reality.
-      store.update(account, (acc) => {
-        acc.status = 'not_linked'
-        acc.linkedWhen = 'Not linked yet'
-      })
     }
   }
 }
