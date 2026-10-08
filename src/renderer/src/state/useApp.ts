@@ -175,9 +175,14 @@ export function useApp(): AppCtx {
       })
     })
 
+    const offDataReset = window.api.onDataReset(({ account, data }) => {
+      setAccountData(account, data)
+    })
+
     return () => {
       offQr()
       offStatus()
+      offDataReset()
       offProgress()
       offDone()
     }

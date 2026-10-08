@@ -23,7 +23,25 @@ function send(channel: string, payload: unknown): void {
     mainWindow.webContents.send(channel, payload)
   }
 }
-// new change
+
+/**
+ * Wipe an account's saved data — used on logout so a new WhatsApp login starts clean
+ * (no leftover groups / lists / history from the previously-linked account).
+ */
+function clearAccountData(account: AccountId): void {
+  store.update(account, (a) => {
+    a.groups = []
+    const allGroupsId = uid('l')
+    a.lists = [{ id: allGroupsId, name: 'All Groups', group_ids: [] }]
+    a.defaultListId = allGroupsId
+    a.history = []
+    a.status = 'not_linked'
+    a.linkedWhen = 'Not linked yet'
+  })
+  send(IPC.onStatus, { account, status: 'not_linked', linkedWhen: 'Not linked yet' })
+  send(IPC.onDataReset, { account, data: store.account(account) })
+}
+
 const wa = new WhatsAppManager({
   qr: (account, dataUrl) => send(IPC.onQr, { account, dataUrl }),
   status: (account, status, linkedWhen) => {
@@ -32,7 +50,8 @@ const wa = new WhatsAppManager({
       if (linkedWhen) a.linkedWhen = linkedWhen
     })
     send(IPC.onStatus, { account, status, linkedWhen })
-  }
+  },
+  loggedOut: (account) => clearAccountData(account)
 })
 
 function createWindow(): void {
@@ -108,6 +127,8 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.logout, async (_e, account: AccountId) => {
     await wa.logout(account)
+    // Logging out wipes the account's saved data so a new login starts clean.
+    clearAccountData(account)
     return store.account(account)
   })
 

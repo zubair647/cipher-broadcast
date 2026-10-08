@@ -62,6 +62,11 @@ const api = {
     const h = (_: unknown, payload: SendDone): void => cb(payload)
     ipcRenderer.on(IPC.onSendDone, h)
     return () => ipcRenderer.removeListener(IPC.onSendDone, h)
+  },
+  onDataReset: (cb: (e: { account: AccountId; data: AccountData }) => void): (() => void) => {
+    const h = (_: unknown, payload: { account: AccountId; data: AccountData }): void => cb(payload)
+    ipcRenderer.on(IPC.onDataReset, h)
+    return () => ipcRenderer.removeListener(IPC.onDataReset, h)
   }
 }
 

@@ -19,5 +19,6 @@ export const IPC = {
   onQr: 'wa:qr',
   onStatus: 'wa:status',
   onSendProgress: 'send:progress',
-  onSendDone: 'send:done'
+  onSendDone: 'send:done',
+  onDataReset: 'app:dataReset'
 } as const

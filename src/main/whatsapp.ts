@@ -95,6 +95,9 @@ function resolveChromePath(): string | undefined {
 export interface WAEmitter {
   qr: (account: AccountId, dataUrl: string) => void
   status: (account: AccountId, status: SessionStatus, linkedWhen?: string) => void
+  // Fired when the account is deliberately unlinked (logged out from the phone),
+  // so the app can wipe that account's saved data.
+  loggedOut: (account: AccountId) => void
 }
 
 export interface WARawGroup {
@@ -235,9 +238,15 @@ export class WhatsAppManager {
     client.on('disconnected', (reason: string) => {
       console.warn(`[wa] ${account} disconnected:`, reason)
       this.settle(account)
-      this.emit.status(account, 'needs_relink', 'Session dropped — re-link to resume')
-      // Drop the client; a re-link rebuilds it.
       void this.destroy(account)
+      // A deliberate unlink (logged out / unpaired from the phone) wipes the account's
+      // saved data; a transient drop just needs re-linking and keeps the data.
+      const deliberate = /logout|unpair/i.test(String(reason || ''))
+      if (deliberate) {
+        this.emit.loggedOut(account)
+      } else {
+        this.emit.status(account, 'needs_relink', 'Session dropped — re-link to resume')
+      }
     })
 
     client.on('auth_failure', (msg: string) => {

@@ -224,9 +224,10 @@ export function AccountSetup({ app }: { app: AppCtx }): React.JSX.Element {
                 {c.groups} {c.groups === 1 ? 'group synced' : 'groups synced'}
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
-                {c.st === 'active' && (
+                {(c.st !== 'not_linked' || c.groups > 0) && (
                   <button
                     onClick={() => actions.logout(c.key)}
+                    title="Log out and clear this account's saved groups, lists and history"
                     style={{
                       padding: '9px 14px',
                       border: '1px solid var(--line-strong)',
@@ -239,7 +240,7 @@ export function AccountSetup({ app }: { app: AppCtx }): React.JSX.Element {
                       fontFamily: 'inherit'
                     }}
                   >
-                    Log out
+                    {c.st === 'active' ? 'Log out' : 'Remove'}
                   </button>
                 )}
                 <button
