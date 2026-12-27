@@ -14,15 +14,22 @@ import type {
 
 type WAClient = Client
 
-// Human-like throttle between sends (ms). Larger jitter => lower flag risk (PRD Risks).
-const MIN_DELAY = 3000
-const MAX_DELAY = 7000
+// Randomized throttle between sends (ms). Kept short for speed but still irregular so
+// the cadence isn't a steady fixed interval. Range is 1.5s–15s, skewed toward the low
+// end (most gaps ~2–7s, occasionally up to the 15s cap).
+const MIN_DELAY = 1500 // floor (1.5s)
+const MAX_DELAY = 15000 // cap (15s)
+const DELAY_SKEW = 1.8 // >1 biases the random pause toward the low end
 
-// Max time to wait for a QR / ready after starting a session before giving up.
-const START_TIMEOUT = 90000
+// Hard cap on a single client.initialize() attempt (it can hang on a flaky restore).
+const INIT_ATTEMPT_TIMEOUT = 55000
+// After init resolves, how long to wait for a 'qr' or 'ready' event before giving up.
+const READY_TIMEOUT = 60000
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
-const jitter = (): number => MIN_DELAY + Math.floor(Math.random() * (MAX_DELAY - MIN_DELAY))
+/** A randomized pause before the next send (ms): 1.5–15s, skewed toward the low end. */
+const jitter = (): number =>
+  MIN_DELAY + Math.floor(Math.pow(Math.random(), DELAY_SKEW) * (MAX_DELAY - MIN_DELAY))
 
 function firstExisting(paths: string[]): string | undefined {
   return paths.find((p) => {
@@ -79,8 +86,13 @@ function resolveChromePath(): string | undefined {
     '/usr/bin/chromium-browser',
     '/usr/bin/chromium',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
   )
+  // Per-user Chrome install on Windows (very common — Chrome defaults to this).
+  if (process.env['LOCALAPPDATA']) {
+    candidates.push(join(process.env['LOCALAPPDATA'], 'Google', 'Chrome', 'Application', 'chrome.exe'))
+  }
 
   // 4) chrome-headless-shell (last resort — lighter but less stable for WA Web)
   scan(join(cache, 'chrome-headless-shell'), [
@@ -124,6 +136,11 @@ interface MediaPayload {
 export class WhatsAppManager {
   private clients = new Map<AccountId, WAClient>()
   private startTimers = new Map<AccountId, ReturnType<typeof setTimeout>>()
+  private reconnectTimers = new Map<AccountId, ReturnType<typeof setTimeout>>()
+  private reconnectAttempts = new Map<AccountId, number>()
+  private sending = new Set<AccountId>() // a broadcast is currently in progress
+  private aborting = new Set<AccountId>() // broadcasts asked to stop mid-sequence
+  private abortedResult = new Set<AccountId>() // last broadcast actually stopped early
   private sessionDir: string
 
   constructor(private emit: WAEmitter) {
@@ -141,6 +158,61 @@ export class WhatsAppManager {
       clearTimeout(t)
       this.startTimers.delete(account)
     }
+  }
+
+  /** Ask the account's in-flight broadcast to stop after the current group. */
+  requestAbort(account: AccountId): void {
+    this.aborting.add(account)
+  }
+
+  /** Whether a broadcast is currently sending for this account. */
+  isBroadcasting(account: AccountId): boolean {
+    return this.sending.has(account)
+  }
+
+  /** True if the last broadcast was stopped early; clears the flag. */
+  consumeAborted(account: AccountId): boolean {
+    const v = this.abortedResult.has(account)
+    this.abortedResult.delete(account)
+    return v
+  }
+
+  private cancelReconnect(account: AccountId): void {
+    const t = this.reconnectTimers.get(account)
+    if (t) {
+      clearTimeout(t)
+      this.reconnectTimers.delete(account)
+    }
+    this.reconnectAttempts.set(account, 0)
+  }
+
+  /**
+   * After a transient drop, try to bring the saved session back on its own (with
+   * backoff) instead of forcing the user to re-link. Only gives up to a QR after
+   * several failed attempts, or if there's no saved session on disk.
+   */
+  private scheduleReconnect(account: AccountId): void {
+    if (!this.hasSavedSession(account)) {
+      this.emit.status(account, 'needs_relink', 'Session dropped — re-link to resume')
+      return
+    }
+    const attempts = (this.reconnectAttempts.get(account) || 0) + 1
+    this.reconnectAttempts.set(account, attempts)
+    if (attempts > 6) {
+      this.cancelReconnect(account)
+      this.emit.status(account, 'needs_relink', 'Could not reconnect — please re-link')
+      return
+    }
+    const delay = Math.min(5000 * attempts, 30000) // 5s, 10s … up to 30s
+    console.log(`[wa] ${account} auto-reconnect in ${delay / 1000}s (attempt ${attempts})`)
+    this.emit.status(account, 'connecting', 'Reconnecting…')
+    const t = setTimeout(() => {
+      this.reconnectTimers.delete(account)
+      void this.start(account).catch((err) =>
+        console.warn(`[wa] ${account} reconnect attempt failed`, err)
+      )
+    }, delay)
+    this.reconnectTimers.set(account, t)
   }
 
   /**
@@ -175,6 +247,7 @@ export class WhatsAppManager {
 
   /** Force a fresh start (used by Link / Re-link): always yields a new QR if needed. */
   async restart(account: AccountId): Promise<void> {
+    this.cancelReconnect(account)
     await this.destroy(account)
     await this.start(account)
   }
@@ -232,7 +305,8 @@ export class WhatsAppManager {
 
     client.on('ready', () => {
       this.settle(account)
-      this.emit.status(account, 'active', 'Linked just now')
+      this.reconnectAttempts.set(account, 0) // fresh budget for any future drop
+      this.emit.status(account, 'active', 'Connected')
     })
 
     client.on('disconnected', (reason: string) => {
@@ -240,12 +314,13 @@ export class WhatsAppManager {
       this.settle(account)
       void this.destroy(account)
       // A deliberate unlink (logged out / unpaired from the phone) wipes the account's
-      // saved data; a transient drop just needs re-linking and keeps the data.
+      // saved data. A transient drop (idle, network blip) keeps the saved login — so we
+      // try to RECONNECT automatically instead of dropping the user to a QR.
       const deliberate = /logout|unpair/i.test(String(reason || ''))
       if (deliberate) {
         this.emit.loggedOut(account)
       } else {
-        this.emit.status(account, 'needs_relink', 'Session dropped — re-link to resume')
+        this.scheduleReconnect(account)
       }
     })
 
@@ -263,39 +338,45 @@ export class WhatsAppManager {
     if (this.clients.has(account)) return
     this.emit.status(account, 'connecting')
 
-    // Watchdog spans the whole (possibly retried) startup.
-    this.settle(account)
-    this.startTimers.set(
-      account,
-      setTimeout(() => {
-        if (!this.clients.has(account)) return
-        console.error(`[wa] ${account} timed out before QR/ready`)
-        void this.destroy(account)
-        this.emit.status(account, 'needs_relink', 'Timed out starting WhatsApp — please try again')
-      }, START_TIMEOUT)
-    )
-
-    // WhatsApp Web reloads itself once right after loading, which can destroy the
-    // injection context ("Execution context was destroyed") on the first try. Retry
-    // a few times — the next attempt lands after that reload and succeeds.
+    // WhatsApp Web reloads itself right after loading, which can destroy the injection
+    // context — and on a session restore, client.initialize() can simply HANG. So each
+    // attempt has a hard timeout; a hung/failed attempt is torn down and retried, and
+    // after the last attempt we fall back to the QR instead of hanging forever.
     let lastErr: unknown = null
     for (let attempt = 1; attempt <= 3; attempt++) {
       this.clearProfileLocks(account)
       const client = this.build(account)
       this.clients.set(account, client)
       try {
-        await client.initialize()
-        return // success — qr/ready events take over (and clear the watchdog)
+        await Promise.race([
+          client.initialize(),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('init-timeout')), INIT_ATTEMPT_TIMEOUT)
+          )
+        ])
+        // initialize() resolved — the qr / ready / auth_failure / disconnected events now
+        // drive the UI. Arm a watchdog in case neither qr nor ready ever arrives.
+        this.settle(account)
+        this.startTimers.set(
+          account,
+          setTimeout(() => {
+            if (!this.clients.has(account)) return
+            console.error(`[wa] ${account} no QR/ready after init`)
+            void this.destroy(account)
+            this.emit.status(account, 'needs_relink', 'Timed out starting WhatsApp — please try again')
+          }, READY_TIMEOUT)
+        )
+        return
       } catch (err) {
         lastErr = err
         const msg = err instanceof Error ? err.message : String(err)
         await this.destroy(account)
-        const transient =
-          /execution context was destroyed|detached frame|target closed|session closed|navigation/i.test(
+        const retryable =
+          /execution context was destroyed|detached frame|target closed|session closed|navigation|init-timeout/i.test(
             msg
           )
-        if (transient && attempt < 3) {
-          console.warn(`[wa] ${account} startup hit a reload (attempt ${attempt}) — retrying`)
+        if (retryable && attempt < 3) {
+          console.warn(`[wa] ${account} startup attempt ${attempt} failed (${msg.slice(0, 40)}) — retrying`)
           await sleep(2500)
           continue
         }
@@ -323,6 +404,7 @@ export class WhatsAppManager {
 
   /** Full logout: ends the session and clears saved credentials for this account. */
   async logout(account: AccountId): Promise<void> {
+    this.cancelReconnect(account)
     const client = this.clients.get(account)
     if (client) {
       try {
@@ -458,9 +540,32 @@ export class WhatsAppManager {
       return false
     }
 
+    // Reset abort state for this run and mark the account as actively broadcasting.
+    this.aborting.delete(account)
+    this.abortedResult.delete(account)
+    this.sending.add(account)
+
+    // A throttle that can be cut short the moment a stop is requested.
+    const interruptibleSleep = async (ms: number): Promise<void> => {
+      const step = 300
+      let waited = 0
+      while (waited < ms) {
+        if (this.aborting.has(account)) return
+        await sleep(Math.min(step, ms - waited))
+        waited += step
+      }
+    }
+
     const results: SendResult[] = []
 
+    try {
     for (let i = 0; i < targets.length; i++) {
+      // Stop was requested — leave the remaining groups untouched.
+      if (this.aborting.has(account)) {
+        this.abortedResult.add(account)
+        console.log(`[wa] ${account} broadcast stopped after ${results.length}/${targets.length}`)
+        break
+      }
       const g = targets[i]
       let status: SendStatus = 'sent'
       let error: string | null = null
@@ -630,8 +735,13 @@ export class WhatsAppManager {
       results.push(result)
       onResult(result, i)
 
-      // Throttle between sends (not after the last one).
-      if (i < targets.length - 1) await sleep(jitter())
+      // Throttle between sends (not after the last one). Interruptible so a stop
+      // request takes effect within a fraction of a second, not after the full gap.
+      if (i < targets.length - 1) await interruptibleSleep(jitter())
+    }
+    } finally {
+      this.sending.delete(account)
+      this.aborting.delete(account)
     }
 
     // Free the one-time media cache in the page.
@@ -652,6 +762,8 @@ export class WhatsAppManager {
   }
 
   async shutdown(): Promise<void> {
+    for (const t of this.reconnectTimers.values()) clearTimeout(t)
+    this.reconnectTimers.clear()
     await Promise.all([...this.clients.keys()].map((a) => this.destroy(a)))
   }
 }

@@ -7,6 +7,8 @@ import type {
   Broadcast,
   List,
   QrEvent,
+  ScheduledBroadcast,
+  ScheduleRequest,
   SendDone,
   SendProgress,
   SendRequest,
@@ -36,6 +38,13 @@ const api = {
 
   sendBroadcast: (req: SendRequest): Promise<Broadcast> =>
     ipcRenderer.invoke(IPC.sendBroadcast, req),
+  stopBroadcast: (account: AccountId): Promise<void> =>
+    ipcRenderer.invoke(IPC.stopBroadcast, account),
+
+  scheduleBroadcast: (req: ScheduleRequest): Promise<ScheduledBroadcast> =>
+    ipcRenderer.invoke(IPC.scheduleBroadcast, req),
+  cancelSchedule: (account: AccountId, id: string): Promise<void> =>
+    ipcRenderer.invoke(IPC.cancelSchedule, { account, id }),
 
   pickFile: (kind: 'image' | 'pdf'): Promise<{ path: string; name: string } | null> =>
     ipcRenderer.invoke(IPC.pickFile, kind),
@@ -67,6 +76,14 @@ const api = {
     const h = (_: unknown, payload: { account: AccountId; data: AccountData }): void => cb(payload)
     ipcRenderer.on(IPC.onDataReset, h)
     return () => ipcRenderer.removeListener(IPC.onDataReset, h)
+  },
+  onScheduleUpdate: (
+    cb: (e: { account: AccountId; schedules: ScheduledBroadcast[] }) => void
+  ): (() => void) => {
+    const h = (_: unknown, payload: { account: AccountId; schedules: ScheduledBroadcast[] }): void =>
+      cb(payload)
+    ipcRenderer.on(IPC.onScheduleUpdate, h)
+    return () => ipcRenderer.removeListener(IPC.onScheduleUpdate, h)
   }
 }
 

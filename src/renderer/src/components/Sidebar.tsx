@@ -16,6 +16,7 @@ const navItems: { key: Screen; label: string; icon: IconName }[] = [
   { key: 'send', label: 'Send Broadcast', icon: 'megaphone' },
   { key: 'lists', label: 'Manage Lists', icon: 'list' },
   { key: 'groups', label: 'Manage Groups', icon: 'users' },
+  { key: 'scheduled', label: 'Scheduled', icon: 'clock' },
   { key: 'history', label: 'Send History', icon: 'history' },
   { key: 'account', label: 'Account Setup', icon: 'link' }
 ]

@@ -12,7 +12,14 @@ export function SendBroadcast({ app }: { app: AppCtx }): React.JSX.Element {
     .filter(Boolean)
   const c = state.composer
   const hasMedia = c.mediaType !== 'none'
-  const canSend = isActive && targetGroups.length > 0 && (c.text.trim().length > 0 || hasMedia)
+  const hasContent = c.text.trim().length > 0 || hasMedia
+  const canSend = isActive && targetGroups.length > 0 && hasContent
+  const canSchedule = canSend && c.scheduleAt.trim().length > 0
+
+  // Minimum selectable time = one minute from now, as a local datetime-local string.
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  const soon = new Date(Date.now() + 60_000)
+  const minLocal = `${soon.getFullYear()}-${pad(soon.getMonth() + 1)}-${pad(soon.getDate())}T${pad(soon.getHours())}:${pad(soon.getMinutes())}`
 
   const previewBtnBase: React.CSSProperties = {
     display: 'inline-flex',
@@ -243,6 +250,69 @@ export function SendBroadcast({ app }: { app: AppCtx }): React.JSX.Element {
             </div>
           )}
         </div>
+
+        <div style={{ marginTop: 22, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'var(--text2)',
+              marginBottom: 9
+            }}
+          >
+            <Icon name="clock" size={15} sw={1.8} color="var(--orange-ink)" />
+            Schedule for later <span style={{ color: 'var(--muted)', fontWeight: 500 }}>(optional)</span>
+          </label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <input
+              type="datetime-local"
+              value={c.scheduleAt}
+              min={minLocal}
+              onChange={(e) => actions.onScheduleAt(e.target.value)}
+              style={{
+                padding: '11px 13px',
+                fontSize: 14,
+                color: 'var(--ink)',
+                background: 'var(--bg)',
+                border: '1px solid var(--line-strong)',
+                borderRadius: 10,
+                fontFamily: 'inherit'
+              }}
+            />
+            <button
+              onClick={actions.scheduleBroadcast}
+              disabled={!canSchedule}
+              style={{
+                ...outlineBtn,
+                padding: '11px 18px',
+                fontSize: 13.5,
+                fontWeight: 600,
+                color: canSchedule ? 'var(--orange-ink)' : 'var(--muted)',
+                borderColor: canSchedule ? 'var(--orange)' : 'var(--line-strong)',
+                cursor: canSchedule ? 'pointer' : 'not-allowed',
+                opacity: canSchedule ? 1 : 0.6
+              }}
+            >
+              <Icon name="clock" size={16} sw={1.8} />
+              Schedule
+            </button>
+            {c.scheduleAt && (
+              <button
+                onClick={() => actions.onScheduleAt('')}
+                style={{ ...outlineBtn, padding: '11px 12px' }}
+                aria-label="Clear scheduled time"
+              >
+                <Icon name="x" size={15} sw={2} />
+              </button>
+            )}
+          </div>
+          <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+            The app must be open and this account linked at the scheduled time for it to send.
+          </p>
+        </div>
       </div>
 
       <div
@@ -260,7 +330,7 @@ export function SendBroadcast({ app }: { app: AppCtx }): React.JSX.Element {
         </span>
         <button onClick={actions.openPreview} disabled={!canSend} style={previewBtnStyle}>
           <Icon name="eye" size={17} sw={1.8} />
-          Preview &amp; send
+          Preview &amp; send now
         </button>
       </div>
     </section>

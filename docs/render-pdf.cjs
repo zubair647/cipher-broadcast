@@ -50,8 +50,8 @@ async function render(browser, htmlFile, pdfFile) {
   await render(browser, path.join(__dirname, 'prd.html'), path.join(__dirname, 'CipherSchools-WhatsApp-Broadcast-PRD.pdf'))
   await render(
     browser,
-    path.join(__dirname, 'system-design.html'),
-    path.join(__dirname, 'CipherSchools-WhatsApp-Broadcast-System-Design.pdf')
+    path.join(__dirname, 'functionality.html'),
+    path.join(__dirname, 'CipherSchools-WhatsApp-Broadcast-Functionality.pdf')
   )
   await browser.close()
   console.log('done')

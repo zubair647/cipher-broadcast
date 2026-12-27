@@ -5,7 +5,7 @@ import type {
   SendResult
 } from '../../../shared/types'
 
-export type Screen = 'send' | 'lists' | 'groups' | 'history' | 'account'
+export type Screen = 'send' | 'lists' | 'groups' | 'history' | 'scheduled' | 'account'
 
 export interface Composer {
   listId: string
@@ -13,6 +13,7 @@ export interface Composer {
   mediaType: MediaType
   mediaName: string
   mediaPath: string | null
+  scheduleAt: string // datetime-local value for scheduling; '' means send now
 }
 
 export interface EditorDraft {
@@ -25,6 +26,8 @@ export interface SendUIState {
   open: boolean
   active: boolean
   done: boolean
+  stopping: boolean // a stop was requested, waiting for the current group to finish
+  stopped: boolean // the broadcast was stopped before all groups were sent
   current: number
   total: number
   results: SendResult[]
@@ -71,8 +74,14 @@ export interface AppActions {
   openPreview(): void
   closePreview(): void
   confirmSend(): Promise<void>
+  stopSend(): Promise<void>
   closeSend(): void
   viewInHistory(): void
+
+  onScheduleAt(v: string): void
+  scheduleBroadcast(): Promise<void>
+  cancelSchedule(id: string): Promise<void>
+  stopSchedule(id: string): Promise<void>
 
   newList(): void
   editList(id: string): void

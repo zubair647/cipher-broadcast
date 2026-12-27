@@ -22,6 +22,8 @@ type IconName =
   | 'pencil'
   | 'whatsapp'
   | 'shield-check'
+  | 'clock'
+  | 'trash'
 
 interface IconProps {
   name: IconName
@@ -32,6 +34,21 @@ interface IconProps {
 }
 
 const paths: Record<IconName, React.ReactNode> = {
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </>
+  ),
   megaphone: (
     <>
       <path d="m3 11 18-5v12L3 14v-3z" />

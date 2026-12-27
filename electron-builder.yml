@@ -7,20 +7,34 @@ files:
   - '!src/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintrc,.prettierrc,tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{.github,docs,resources-dev}/**'
 asarUnpack:
   - resources/**
   - node_modules/whatsapp-web.js/**
   - node_modules/puppeteer/**
   - node_modules/puppeteer-core/**
+# The app drives the user's own Google Chrome (headless, isolated profile); it does
+# NOT bundle a browser, so Chrome must be installed on the machine.
 mac:
   category: public.app-category.productivity
   target:
     - dmg
+    - zip
   icon: build/icon.png
+  # Unsigned build — Gatekeeper will warn on first open (right-click → Open).
 win:
   target:
     - nsis
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: CipherSchools Broadcast
 linux:
   target:
     - AppImage
   category: Utility
+  icon: build/icon.png

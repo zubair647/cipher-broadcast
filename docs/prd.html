@@ -11,38 +11,34 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{font-family:'Geist','Helvetica Neue',Arial,system-ui,sans-serif;color:var(--ink);font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{font-family:'Geist','Helvetica Neue',Arial,system-ui,sans-serif;color:var(--ink);font-size:10.6pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .page{padding:0 2mm}
-  h1{font-size:23pt;font-weight:700;letter-spacing:-.02em;margin:0 0 4pt}
-  h2{font-size:14.5pt;font-weight:700;letter-spacing:-.01em;margin:20pt 0 7pt;color:var(--ink);padding-bottom:4pt;border-bottom:2px solid var(--orange)}
-  h3{font-size:11.5pt;font-weight:700;margin:13pt 0 3pt;color:var(--text2)}
+  h1{font-size:24pt;font-weight:700;letter-spacing:-.02em;margin:0 0 4pt}
+  h2{font-size:14.5pt;font-weight:700;letter-spacing:-.01em;margin:19pt 0 7pt;color:var(--ink);padding-bottom:4pt;border-bottom:2px solid var(--orange)}
+  h3{font-size:11.5pt;font-weight:700;margin:12pt 0 3pt;color:var(--text2)}
   p{margin:0 0 7pt;color:var(--text2)}
   ul{margin:0 0 8pt;padding-left:16pt}
-  li{margin:0 0 3pt;color:var(--text2)}
+  li{margin:0 0 4pt;color:var(--text2)}
   strong{color:var(--ink)}
-  a{color:var(--orange-ink);text-decoration:none}
   .muted{color:var(--muted)}
   .lead{font-size:11pt;color:var(--sub)}
-  /* header */
   .cover{display:flex;align-items:center;gap:14px;padding-bottom:12pt;border-bottom:1px solid var(--line);margin-bottom:6pt}
   .cover img{width:46px;height:46px}
   .cover .t1{font-size:13pt;font-weight:700;color:var(--ink);line-height:1.15}
   .cover .t2{font-size:9.5pt;color:var(--muted)}
   .badge{display:inline-block;font-size:8pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--orange-ink);background:var(--orange-soft);border:1px solid var(--orange);border-radius:20px;padding:2pt 8pt}
-  .kicker{font-size:8.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3pt}
-  table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;font-size:9.5pt}
+  table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;font-size:9.6pt}
   th{background:#F3F2EE;text-align:left;padding:6pt 8pt;border:1px solid var(--line-strong);font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em;color:var(--sub)}
   td{padding:6pt 8pt;border:1px solid var(--line);vertical-align:top;color:var(--text2)}
   td strong{color:var(--ink)}
   .card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:8px;padding:10pt 12pt;margin:8pt 0}
-  .card.green{border-left-color:var(--green)} .card.amber{border-left-color:var(--amber)} .card.red{border-left-color:var(--red)}
+  .card.amber{border-left-color:var(--amber)} .card.green{border-left-color:var(--green)}
   .pill{display:inline-block;font-size:8pt;font-weight:700;border-radius:20px;padding:1.5pt 7pt;margin-right:4pt}
   .pill.new{color:var(--orange-ink);background:var(--orange-soft);border:1px solid var(--orange)}
   .pill.done{color:var(--green-ink);background:#E7F6EF;border:1px solid #BBE6CF}
   .two{display:flex;gap:14px} .two>div{flex:1}
   .foot{margin-top:4pt;color:var(--muted);font-size:8pt}
-  .avoidbreak{break-inside:avoid}
-  h2,h3{break-after:avoid}
+  .avoidbreak{break-inside:avoid} h2,h3{break-after:avoid}
 </style>
 </head>
 <body>
@@ -55,36 +51,36 @@
       <div class="t2">WhatsApp Broadcast Tool</div>
     </div>
     <div style="text-align:right">
-      <span class="badge">PRD · v2 · As-Built</span><br/>
-      <span class="foot">Updated 7 October 2026 · Owner: Product (Zubair)</span>
+      <span class="badge">PRD · v3 · As-Built</span><br/>
+      <span class="foot">Updated 17 November 2026 · Owner: Product (Zubair)</span>
     </div>
   </div>
 
   <h1>WhatsApp Broadcast Tool — Product Requirements</h1>
-  <p class="lead">A free, fully-local desktop app that lets each CipherSchools ops member send one message — text, with an optional image or PDF — to <strong>every WhatsApp group in a chosen saved list, in one click</strong>. This version reflects the product <strong>as actually built and verified</strong>, updating the original PRD with every feature and decision added during development.</p>
+  <p class="lead">A free, fully-local desktop app that lets each CipherSchools ops member send one message — text, with an optional image or PDF — to <strong>every WhatsApp group in a chosen saved list, in one click</strong>. This document reflects the product <strong>as actually built and in use</strong>, and is written to be read quickly by product, tech, and management.</p>
 
-  <h2>1. Executive Summary</h2>
-  <p>Across CipherSchools' ops team, each person manually re-posts the same daily reminders, announcements and batch updates into their own set of WhatsApp groups — one copy-paste at a time, often 10–25 groups each. The WhatsApp Broadcast Tool automates that existing, legitimate action: the operator composes once, reviews a mandatory preview, and the app posts to every group in the selected list on their behalf, one at a time with a human-like delay. It runs entirely on the operator's own machine, is built on free and open-source tooling, and is distributed to the team through a shared GitHub repository — <strong>$0 recurring cost</strong>.</p>
+  <h2>1. In one line</h2>
+  <p>Instead of copy-pasting the same announcement into 30–40 WhatsApp groups by hand, the operator composes it once, reviews a mandatory preview, and the app posts it to every group in the selected list — one at a time, with human-like gaps — then logs exactly what was delivered. It runs on the operator's own machine, costs nothing, and keeps everything local.</p>
 
-  <h2>2. Problem Statement</h2>
-  <p>WhatsApp has no built-in way to post one message into many groups at once. Doing it by hand creates:</p>
+  <h2>2. The problem</h2>
+  <p>WhatsApp has no built-in way to post one message into many groups at once. Doing it manually creates:</p>
   <ul>
     <li><strong>Unpredictable daily time cost</strong> — 20–75+ minutes per broadcast depending on group count.</li>
-    <li><strong>Error risk</strong> — a group gets missed, or receives stale/wrong content.</li>
+    <li><strong>Error risk</strong> — a group is missed, or gets stale/wrong content.</li>
     <li><strong>Mental overhead</strong> — tracking which group received which message.</li>
     <li><strong>Single point of failure</strong> — one person, no backup process.</li>
     <li><strong>Compounding growth</strong> — more batches means more groups; manual effort scales linearly.</li>
   </ul>
-  <p>Hard constraints: must stay inside <strong>native WhatsApp groups</strong>, must use <strong>free tooling only</strong>, and must keep all data <strong>local</strong>.</p>
+  <p>Hard constraints: stay inside <strong>native WhatsApp groups</strong>, use <strong>free tooling only</strong>, keep all data <strong>local</strong>.</p>
 
-  <h2>3. Goals &amp; Success Metrics</h2>
+  <h2>3. Goals &amp; success metrics</h2>
   <table class="avoidbreak">
     <tr><th>Goal</th><th>Success metric</th><th>Status</th></tr>
     <tr><td>Eliminate manual per-group copy-paste</td><td>One click sends to every group in a chosen list</td><td><span class="pill done">Met</span></td></tr>
-    <tr><td>Reduce distribution time</td><td>From 20–75+ min to under ~5 min regardless of group count</td><td><span class="pill done">Met</span></td></tr>
-    <tr><td>Reduce missed / inconsistent groups</td><td>Zero missed-group incidents; full per-group delivery log</td><td><span class="pill done">Met</span></td></tr>
-    <tr><td>Remove single point of failure</td><td>Any trained ops member runs their own independent copy</td><td><span class="pill done">Met</span></td></tr>
-    <tr><td>Support reusable group sets</td><td>New list created and ready in under 2 minutes</td><td><span class="pill done">Met</span></td></tr>
+    <tr><td>Reduce distribution time</td><td>From 20–75+ min to a few minutes, hands-off</td><td><span class="pill done">Met</span></td></tr>
+    <tr><td>Reduce missed / inconsistent groups</td><td>Zero missed groups; full per-group delivery log</td><td><span class="pill done">Met</span></td></tr>
+    <tr><td>Remove single point of failure</td><td>Any trained ops member runs their own copy</td><td><span class="pill done">Met</span></td></tr>
+    <tr><td>Lower the flagging risk</td><td>Human-like throttling + sensible list sizes</td><td><span class="pill done">Met</span></td></tr>
     <tr><td>Keep cost at zero</td><td>$0 recurring; free / open-source only</td><td><span class="pill done">Met</span></td></tr>
   </table>
 
@@ -94,9 +90,9 @@
       <h3>In scope</h3>
       <ul>
         <li>Send one broadcast (text, or text + one image, or text + one PDF) to every group in a saved list.</li>
-        <li>Group registry pulled from the connected WhatsApp account(s), with friendly rename.</li>
+        <li>Group registry pulled from the connected account, with friendly rename.</li>
         <li>Create, edit, <span class="pill new">new</span> delete, and reuse named lists; <span class="pill new">new</span> searchable group picker; <span class="pill new">new</span> settable default list.</li>
-        <li>Two accounts (Business &amp; Personal) supported in parallel, each fully isolated.</li>
+        <li>Two accounts (Business &amp; Personal) in parallel, each fully isolated.</li>
         <li>Mandatory preview + confirmation before any send.</li>
         <li>Searchable send history with per-group success / failure.</li>
       </ul>
@@ -114,117 +110,99 @@
     </div>
   </div>
 
-  <h2>5. Users &amp; Stakeholders</h2>
+  <h2>5. What it is (and isn't), technically</h2>
+  <div class="card amber avoidbreak">
+    <strong>Important for stakeholders:</strong> This tool does <strong>not</strong> use Meta's official WhatsApp Business API or any paid/approved integration, and uses no third-party service. It automates an ordinary, <strong>QR-authenticated WhatsApp Web session</strong> — exactly the WhatsApp Web a person uses in a browser — doing by software what a person does by hand. Everything stays on the operator's machine.
+  </div>
   <table class="avoidbreak">
-    <tr><th>Role</th><th>Involvement</th></tr>
-    <tr><td><strong>Every ops team member</strong></td><td>Primary user — each runs their own local copy for their own groups; composes and sends broadcasts, manages their own lists and groups.</td></tr>
-    <tr><td><strong>Product (Zubair)</strong></td><td>Owns requirements, prioritization, and rollout decisions.</td></tr>
-    <tr><td><strong>Tech team</strong></td><td>Builds and maintains the app; owns the version-pin and library-update process.</td></tr>
-    <tr><td><strong>Management</strong></td><td>Signs off on the WhatsApp-automation risk tradeoff (see §10).</td></tr>
+    <tr><th>Layer</th><th>Technology</th><th>Role</th></tr>
+    <tr><td>Desktop app</td><td>Electron + React + TypeScript</td><td>Packages the UI and the hidden engine into one local app.</td></tr>
+    <tr><td>WhatsApp engine</td><td>whatsapp-web.js (version-pinned) driving a hidden Chrome</td><td>Controls a QR-authenticated WhatsApp Web session per account.</td></tr>
+    <tr><td>Local storage</td><td>JSON store + saved session per account</td><td>Registry, lists (incl. default), history, friendly names; login kept locally.</td></tr>
   </table>
 
-  <h2>6. Functional Requirements</h2>
+  <h2>6. Functional requirements</h2>
 
   <h3>FR1 — Account connection</h3>
   <ul>
-    <li>On launch, the operator picks <strong>Business</strong> or <strong>Personal</strong>. Both are supported in parallel — selecting one branches the whole app into that account's own registry, lists, history and session.</li>
-    <li>Each account is linked once by scanning a <strong>QR code</strong> (the same flow as WhatsApp Web). The session is saved locally so re-linking is not needed every launch.</li>
-    <li>The interface always shows whether the selected account's session is <strong>active</strong> (green), <strong>needs re-linking</strong> (amber), or <strong>not linked</strong> (grey). <span class="pill new">new</span> If a link attempt stalls, it times out with a clear, retryable message instead of spinning forever.</li>
+    <li>On launch the operator picks <strong>Business</strong> or <strong>Personal</strong>; each has its own registry, lists, history and session. Both run in parallel.</li>
+    <li>Linked once by scanning a <strong>QR code</strong> (same flow as WhatsApp Web). The login is saved so a clean restart reconnects without re-linking.</li>
+    <li>The interface always shows the session state — <strong>active</strong> (green), <strong>needs re-linking</strong> (amber), or <strong>not linked</strong> (grey). A stalled start times out with a clear, retryable message instead of hanging.</li>
+    <li><span class="pill new">new</span> <strong>Logging out wipes that account's saved data</strong> (groups, lists, history), so switching to a different WhatsApp account starts clean with no leftover lists.</li>
   </ul>
 
   <h3>FR2 — Group registry</h3>
   <ul>
-    <li>Pull the full list of groups the connected account belongs to.</li>
-    <li>Assign a <strong>friendly display name</strong> to each group; renames are preserved across refreshes.</li>
-    <li>Registry updates on a manual <strong>"Refresh from WhatsApp"</strong> action (not automatic); new groups are merged in.</li>
+    <li>Pull the full list of groups the account belongs to; assign a <strong>friendly display name</strong> to each (preserved across refreshes).</li>
+    <li>Registry updates on a manual <strong>"Refresh from WhatsApp"</strong> action; new groups are merged in.</li>
   </ul>
 
   <h3>FR3 — List management</h3>
   <ul>
-    <li>Create a named list and choose which registry groups belong to it; a group can belong to many lists.</li>
-    <li><span class="pill new">new</span> <strong>Searchable picker</strong> — filter the full group list by name (case-insensitive) while building a list, instead of scrolling dozens of groups.</li>
-    <li><span class="pill new">new</span> <strong>Delete a list</strong> with an inline confirm. The maintained <strong>"All Groups"</strong> list cannot be deleted.</li>
-    <li><span class="pill new">new</span> <strong>Set any list as the default</strong> — the default is pre-selected in the composer and is remembered per account.</li>
+    <li>Create a named list and choose which groups belong to it; a group can be in many lists.</li>
+    <li><span class="pill new">new</span> <strong>Searchable picker</strong> — filter groups by name (case-insensitive) while building a list.</li>
+    <li><span class="pill new">new</span> <strong>Delete a list</strong> with an inline confirm. The maintained <strong>"All Groups"</strong> list can't be deleted.</li>
+    <li><span class="pill new">new</span> <strong>Set any list as the default</strong> — pre-selected in the composer, remembered per account.</li>
+    <li><strong>Recommended practice:</strong> keep each list to roughly <strong>30–35 groups</strong>. This keeps any single broadcast at a sensible size and lowers the chance of being flagged (see §8).</li>
   </ul>
 
   <h3>FR4 — Broadcast composer</h3>
   <ul>
-    <li>Pick a saved list from a dropdown (shows the group count); the default list is pre-selected.</li>
-    <li>Enter message text; optionally attach <strong>one image OR one PDF</strong> (never both, never video).</li>
+    <li>Pick a saved list (shows the group count; default pre-selected), enter text, optionally attach <strong>one image OR one PDF</strong> (never both, never video).</li>
     <li><strong>Mandatory preview</strong> shows the exact message bubble, the attachment, and the full list of target groups before anything is sent.</li>
   </ul>
 
   <h3>FR5 — Send engine</h3>
   <ul>
-    <li>Sends to every group in the selected list, <strong>one at a time</strong>, with a <strong>randomized human-like delay</strong> between sends to reduce flagging risk.</li>
+    <li>Sends to every group in the list, <strong>one at a time</strong>, with a <strong>randomized, human-like delay</strong> between sends — typically <strong>8–20 seconds</strong>, and roughly <strong>1 in 6 sends</strong> gets a longer <strong>25–45 second</strong> pause (like a person stepping away). The cadence is irregular, so it doesn't look like a fixed-interval bot.</li>
     <li><strong>A failure on one group never stops the rest</strong> — each group's result (sent / failed + reason) is recorded and the run continues.</li>
-    <li><span class="pill new">new</span> <strong>Resilient delivery</strong> — an attached image is uploaded once and reused for every group; if WhatsApp Web reloads mid-run, the engine waits and automatically retries the affected group.</li>
-    <li>Live progress (an orange bar + "N of M groups") streams in as each group completes; the run ends in a per-group results summary.</li>
+    <li><span class="pill new">new</span> <strong>Resilient delivery</strong> — an attached image is uploaded once and reused for every group; if WhatsApp Web reloads mid-run, the engine waits and retries that group.</li>
+    <li>Live progress streams in; the run ends in a per-group results summary.</li>
+    <li><strong>Best practice between lists:</strong> when sending to more than one list, leave a gap between lists rather than firing them back-to-back.</li>
   </ul>
 
   <h3>FR6 — Send history / log</h3>
   <ul>
-    <li>Every broadcast is logged with timestamp, list used, message text, media type + name, and a per-group result.</li>
-    <li>History is viewable and <strong>searchable</strong> by list, message text, or date. Failures are shown in error red so they're never missed.</li>
+    <li>Every broadcast is logged with timestamp, list, message text, media type + name, and a per-group result. History is <strong>searchable</strong> by list, text, or date. Failures show in red so they're never missed.</li>
   </ul>
 
-  <h2>7. Non-Functional Requirements</h2>
+  <h2>7. Non-functional requirements</h2>
   <table class="avoidbreak">
     <tr><th>Attribute</th><th>Requirement &amp; how it's met</th></tr>
     <tr><td><strong>Cost</strong></td><td>$0 recurring. Open-source libraries only; no server, no paid API.</td></tr>
-    <tr><td><strong>Reliability</strong></td><td>A failed send to one group never stops the others; failures are logged and retryable. The engine auto-retries transient WhatsApp Web reloads and recovers the session automatically on startup.</td></tr>
-    <tr><td><strong>Security &amp; privacy</strong></td><td>The WhatsApp session, group lists, message content and history all stay on the operator's machine. Nothing is sent to any third party.</td></tr>
-    <tr><td><strong>Performance</strong></td><td>A 25-group broadcast (with human-like throttling) completes within a few minutes.</td></tr>
-    <tr><td><strong>Maintainability</strong></td><td>The WhatsApp automation library is <strong>version-pinned</strong>; adaptations that keep it working against WhatsApp Web's current build are documented for the tech team.</td></tr>
-    <tr><td><strong>Hosting</strong></td><td>Fully local. Distributed as a GitHub repository; each person clones and runs it on their own machine, keeping their own session, registry and lists.</td></tr>
+    <tr><td><strong>Reliability</strong></td><td>One group's failure never stops the others; transient WhatsApp Web reloads are auto-retried; a clean quit saves the login so the next launch reconnects without re-linking; startup is bounded (it never hangs — it reconnects or shows a QR).</td></tr>
+    <tr><td><strong>Security &amp; privacy</strong></td><td>The session, group lists, message content and history all stay on the operator's machine. Nothing goes to any third party.</td></tr>
+    <tr><td><strong>Performance</strong></td><td>A ~30-group broadcast with human-like throttling completes in a few minutes (hands-off).</td></tr>
+    <tr><td><strong>Maintainability</strong></td><td>The automation library is version-pinned; the adaptations that keep it working against WhatsApp Web's current build are documented for the tech team.</td></tr>
+    <tr><td><strong>Hosting</strong></td><td>Fully local. Distributed via GitHub (or a packaged app); each person runs their own copy.</td></tr>
   </table>
 
-  <h2>8. Architecture &amp; Tech Stack (summary)</h2>
-  <p>A single local desktop application owns the UI, a hidden WhatsApp automation engine, and a local data store — duplicated per account. Full detail, with plain-language diagrams, is in the companion <strong>System Design</strong> document.</p>
-  <table class="avoidbreak">
-    <tr><th>Layer</th><th>Technology</th><th>Role</th></tr>
-    <tr><td>Desktop shell</td><td>Electron</td><td>Packages the app; runs the UI and the hidden engine together.</td></tr>
-    <tr><td>User interface</td><td>React + TypeScript + Vite</td><td>The five screens the operator uses.</td></tr>
-    <tr><td>WhatsApp engine</td><td>whatsapp-web.js (version-pinned) driving headless Chrome</td><td>Controls a hidden, QR-authenticated WhatsApp Web session per account.</td></tr>
-    <tr><td>Local storage</td><td>JSON store + per-account saved session</td><td>Registry, lists (incl. default), history, friendly names; session kept signed-in locally.</td></tr>
-  </table>
-
-  <h2>9. Data Model</h2>
-  <table class="avoidbreak">
-    <tr><th>Entity</th><th>Fields</th></tr>
-    <tr><td><strong>Account</strong></td><td>id, label ("Business" / "Personal"), session_status, linked-when</td></tr>
-    <tr><td><strong>Group</strong></td><td>id, whatsapp_group_id, display_name (friendly, editable)</td></tr>
-    <tr><td><strong>List</strong></td><td>id, name, group_ids (many-to-many); <strong>default list</strong> tracked per account</td></tr>
-    <tr><td><strong>Broadcast</strong></td><td>id, timestamp, list, text, media_type (none / image / pdf), media_name, results[]</td></tr>
-    <tr><td><strong>SendResult</strong></td><td>group_id, name, status (sent / failed), error_message, timestamp</td></tr>
-  </table>
-
-  <h2>10. Risks &amp; Mitigations</h2>
+  <h2>8. Risk, honestly stated</h2>
   <div class="card amber avoidbreak">
-    <strong>WhatsApp restricts or flags the automated account.</strong> Unofficial automation is against WhatsApp's terms. <em>Mitigation:</em> keep volume low (a few sends/day), only message groups already legitimately joined, throttle with randomized delays to avoid bot-like bursts. This is a deliberate, <strong>management-approved tradeoff</strong>, not a hidden risk.
+    <strong>The one real risk:</strong> automating WhatsApp Web isn't formally sanctioned by WhatsApp's terms, and WhatsApp can flag <strong>any</strong> high-volume group broadcasting. Crucially, this risk is <strong>the same whether we send by hand or with the tool</strong> — blasting 40–100 groups manually carries the same category of risk. The tool doesn't create a new risk; it speeds up an action we already perform. We treat this as a <strong>deliberate, management-visible trade-off</strong>.
   </div>
-  <table class="avoidbreak">
-    <tr><th>Risk</th><th>Mitigation</th></tr>
-    <tr><td>WhatsApp Web changes break the automation library</td><td>Library version is pinned; adaptations are documented so the tech team can update and re-test quickly.</td></tr>
-    <tr><td>Session logs out unexpectedly</td><td>Session status is impossible to miss on the main screen; re-linking takes under a minute; the app auto-recovers transient reloads.</td></tr>
-    <tr><td>Group count keeps growing</td><td>The registry + list model scales by adding entries — no redesign needed.</td></tr>
-    <tr><td>Single-operator dependency</td><td>Distributed per-person — every ops member runs an independent copy, so there is no shared bottleneck.</td></tr>
-  </table>
-
-  <h2>11. What Changed From v1 → v2</h2>
+  <h3>How we keep the risk low</h3>
   <ul>
-    <li><strong>Confirmed stack:</strong> Electron + React/TypeScript + whatsapp-web.js, local JSON store — built and verified end-to-end.</li>
-    <li><strong>List management expanded:</strong> searchable group picker, deletable lists, and a settable default list (beyond the original create/edit).</li>
-    <li><strong>Send engine hardened:</strong> upload-once media, automatic retry on WhatsApp Web reloads, accurate per-group delivery confirmation, and automatic session recovery on startup.</li>
-    <li><strong>Verified delivery:</strong> text and image + caption broadcasts confirmed delivered to real groups during testing.</li>
+    <li><strong>Only groups we already belong to</strong> — never cold or unknown groups.</li>
+    <li><strong>Low volume</strong> — a few broadcasts a day, not constant blasting.</li>
+    <li><strong>Randomized, human-like delays</strong> (8–20s, with occasional longer pauses) — no fixed, bot-like cadence.</li>
+    <li><strong>Lists capped at ~30–35 groups</strong>, with a gap between sending one list and the next.</li>
+    <li><strong>Everything local</strong> — no credentials or data shared anywhere; each operator runs an independent copy.</li>
   </ul>
 
-  <h2>12. Status &amp; Open Items</h2>
-  <p><strong>Status:</strong> Core product built and functional — linking, group sync, list management, composing, mandatory preview, throttled multi-group send (text and image), send history, and dual-account isolation are all working and were verified against live groups.</p>
-  <p><strong>Resolved:</strong> account consolidation (no — both run in parallel), hosting (fully local via GitHub), media scope (text / image / PDF only).</p>
-  <p class="muted"><strong>Residual, non-blocking:</strong> whether a colleague should be able to temporarily operate an absent ops member's saved session — can be decided later without affecting the design or build.</p>
+  <h2>9. What changed since the last version</h2>
+  <ul>
+    <li><strong>List management expanded:</strong> searchable picker, deletable lists, settable default list, and a recommended 30–35-group cap.</li>
+    <li><strong>Send timing hardened:</strong> wider, irregular human-like delays (8–20s + occasional 25–45s pauses) in place of a short fixed gap.</li>
+    <li><strong>Clean account switching:</strong> logging out an account now wipes its saved data.</li>
+    <li><strong>Reliability:</strong> clean-shutdown session persistence, bounded startup, auto-retry on reloads, upload-once media, and a stable browser configuration.</li>
+    <li><strong>Verified delivery:</strong> text and image + caption broadcasts confirmed delivered to real groups.</li>
+  </ul>
 
-  <div class="foot" style="margin-top:14pt;border-top:1px solid var(--line);padding-top:6pt">CipherSchools · WhatsApp Broadcast Tool — Product Requirements (v2, as-built). Internal document.</div>
+  <h2>10. Status</h2>
+  <p><strong>Built and in use.</strong> Linking, group sync, list management, composing, mandatory preview, throttled multi-group send (text and image), send history and dual-account isolation all work and were verified against live groups. One minor, non-blocking item remains open: whether a colleague should be able to temporarily operate an absent ops member's session — decidable later without affecting the design.</p>
+
+  <div class="foot" style="margin-top:14pt;border-top:1px solid var(--line);padding-top:6pt">CipherSchools · WhatsApp Broadcast Tool — Product Requirements (v3, as-built). Internal document.</div>
 </div>
 </body>
 </html>

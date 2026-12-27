@@ -6,6 +6,7 @@ import { SendBroadcast } from './components/SendBroadcast'
 import { ManageLists } from './components/ManageLists'
 import { ManageGroups } from './components/ManageGroups'
 import { SendHistory } from './components/SendHistory'
+import { Scheduled } from './components/Scheduled'
 import { AccountSetup } from './components/AccountSetup'
 import { PreviewModal } from './components/PreviewModal'
 import { SendModal } from './components/SendModal'
@@ -123,6 +124,7 @@ export default function App(): React.JSX.Element {
               {screen === 'lists' && <ManageLists app={app} />}
               {screen === 'groups' && <ManageGroups app={app} />}
               {screen === 'history' && <SendHistory app={app} />}
+              {screen === 'scheduled' && <Scheduled app={app} />}
               {screen === 'account' && <AccountSetup app={app} />}
             </>
           )}

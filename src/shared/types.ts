@@ -45,6 +45,25 @@ export interface Broadcast {
   results: SendResult[]
 }
 
+export type ScheduleStatus = 'pending' | 'sending' | 'done' | 'failed' | 'cancelled'
+
+/** A broadcast queued to run automatically at a future time. */
+export interface ScheduledBroadcast {
+  id: string
+  account: AccountId
+  list_id: string
+  list_name: string
+  text: string
+  media_type: MediaType
+  media_name: string
+  media_path: string | null // a copy stored in app data, available at send time
+  scheduled_at: number // epoch ms — when it should start
+  created_at: number
+  status: ScheduleStatus
+  error?: string
+  broadcast_id?: string // links to the history entry once it has run
+}
+
 /** The persisted + live state for a single account. */
 export interface AccountData {
   label: string // "Business" | "Personal"
@@ -53,7 +72,19 @@ export interface AccountData {
   groups: Group[]
   lists: List[]
   history: Broadcast[]
+  schedules?: ScheduledBroadcast[]
   defaultListId?: string // which list is pre-selected in the composer
+}
+
+/** Request to schedule a broadcast for later. */
+export interface ScheduleRequest {
+  account: AccountId
+  listId: string
+  text: string
+  mediaType: MediaType
+  mediaPath: string | null
+  mediaName: string
+  scheduledAt: number // epoch ms
 }
 
 export type AllData = Record<AccountId, AccountData>
@@ -80,6 +111,7 @@ export interface SendProgress {
 export interface SendDone {
   account: AccountId
   broadcast: Broadcast
+  stopped?: boolean // true if the user stopped it before all groups were sent
 }
 
 /** QR event pushed from main -> renderer (a data-URL PNG of the QR). */

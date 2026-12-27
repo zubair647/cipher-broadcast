@@ -33,9 +33,9 @@ export function useApp(): AppCtx {
     screen: 'send',
     data: emptyData,
     loading: true,
-    composer: { listId: '', text: '', mediaType: 'none', mediaName: '', mediaPath: null },
+    composer: { listId: '', text: '', mediaType: 'none', mediaName: '', mediaPath: null, scheduleAt: '' },
     preview: false,
-    send: { open: false, active: false, done: false, current: 0, total: 0, results: [], listName: '' },
+    send: { open: false, active: false, done: false, stopping: false, stopped: false, current: 0, total: 0, results: [], listName: '' },
     editor: null,
     editingGroup: null,
     renameDraft: '',
@@ -162,14 +162,14 @@ export function useApp(): AppCtx {
       })
     })
 
-    const offDone = window.api.onSendDone(({ account, broadcast }) => {
+    const offDone = window.api.onSendDone(({ account, broadcast, stopped }) => {
       setState((s) => {
         const acc = s.data[account]
         const history = [broadcast, ...acc.history.filter((b) => b.id !== broadcast.id)]
         return {
           ...s,
           data: { ...s.data, [account]: { ...acc, history } },
-          send: { ...s.send, active: false, done: true },
+          send: { ...s.send, active: false, done: true, stopping: false, stopped: Boolean(stopped) },
           expandedHistory: broadcast.id
         }
       })
@@ -179,12 +179,20 @@ export function useApp(): AppCtx {
       setAccountData(account, data)
     })
 
+    const offSchedule = window.api.onScheduleUpdate(({ account, schedules }) => {
+      setState((s) => ({
+        ...s,
+        data: { ...s.data, [account]: { ...s.data[account], schedules } }
+      }))
+    })
+
     return () => {
       offQr()
       offStatus()
       offDataReset()
       offProgress()
       offDone()
+      offSchedule()
     }
   }, [setAccountData])
 
@@ -201,7 +209,8 @@ export function useApp(): AppCtx {
           text: '',
           mediaType: 'none',
           mediaName: '',
-          mediaPath: null
+          mediaPath: null,
+          scheduleAt: ''
         },
         editor: null,
         editingGroup: null,
@@ -266,7 +275,7 @@ export function useApp(): AppCtx {
     const account = ref.current.account
     patch({
       preview: false,
-      send: { open: true, active: true, done: false, current: 0, total, results: [], listName: list.name }
+      send: { open: true, active: true, done: false, stopping: false, stopped: false, current: 0, total, results: [], listName: list.name }
     })
     try {
       await window.api.sendBroadcast({
@@ -280,16 +289,26 @@ export function useApp(): AppCtx {
     } catch (err) {
       console.error('sendBroadcast failed', err)
       patch({
-        send: { open: false, active: false, done: false, current: 0, total: 0, results: [], listName: '' },
+        send: { open: false, active: false, done: false, stopping: false, stopped: false, current: 0, total: 0, results: [], listName: '' },
         banner: { kind: 'error', text: err instanceof Error ? err.message : 'Broadcast failed to start.' }
       })
     }
   }, [patch])
 
+  const stopSend = useCallback(async () => {
+    const account = ref.current.account
+    patch((s) => ({ send: { ...s.send, stopping: true } }))
+    try {
+      await window.api.stopBroadcast(account)
+    } catch (err) {
+      console.error('stopBroadcast failed', err)
+    }
+  }, [patch])
+
   const closeSend = useCallback(() => {
     patch((s) => ({
-      send: { open: false, active: false, done: false, current: 0, total: 0, results: [], listName: '' },
-      composer: { ...s.composer, text: '', mediaType: 'none', mediaName: '', mediaPath: null }
+      send: { open: false, active: false, done: false, stopping: false, stopped: false, current: 0, total: 0, results: [], listName: '' },
+      composer: { ...s.composer, text: '', mediaType: 'none', mediaName: '', mediaPath: null, scheduleAt: '' }
     }))
   }, [patch])
 
@@ -297,6 +316,72 @@ export function useApp(): AppCtx {
     closeSend()
     patch({ screen: 'history' })
   }, [patch, closeSend])
+
+  const onScheduleAt = useCallback(
+    (v: string) => patch((s) => ({ composer: { ...s.composer, scheduleAt: v } })),
+    [patch]
+  )
+
+  const scheduleBroadcast = useCallback(async () => {
+    const a = acc()
+    const list = currentList()
+    const c = ref.current.composer
+    const account = ref.current.account
+    if (a.status !== 'active') {
+      patch({ banner: { kind: 'info', text: 'Link this account first to schedule a broadcast.' } })
+      return
+    }
+    if (!list || list.group_ids.length === 0) {
+      patch({ banner: { kind: 'error', text: 'Pick a list that has at least one group.' } })
+      return
+    }
+    if (!c.text.trim() && c.mediaType === 'none') {
+      patch({ banner: { kind: 'error', text: 'Add a message or attachment before scheduling.' } })
+      return
+    }
+    const at = c.scheduleAt ? new Date(c.scheduleAt).getTime() : NaN
+    if (!at || Number.isNaN(at) || at <= Date.now()) {
+      patch({ banner: { kind: 'error', text: 'Choose a date and time in the future.' } })
+      return
+    }
+    try {
+      await window.api.scheduleBroadcast({
+        account,
+        listId: list.id,
+        text: c.text,
+        mediaType: c.mediaType,
+        mediaPath: c.mediaPath,
+        mediaName: c.mediaName,
+        scheduledAt: at
+      })
+      patch((s) => ({
+        screen: 'scheduled',
+        composer: { ...s.composer, text: '', mediaType: 'none', mediaName: '', mediaPath: null, scheduleAt: '' },
+        banner: { kind: 'info', text: 'Broadcast scheduled. Keep the app running for it to send.' }
+      }))
+    } catch (err) {
+      patch({ banner: { kind: 'error', text: err instanceof Error ? err.message : 'Could not schedule.' } })
+    }
+  }, [patch])
+
+  const cancelSchedule = useCallback(async (id: string) => {
+    const account = ref.current.account
+    try {
+      await window.api.cancelSchedule(account, id)
+    } catch (err) {
+      console.error('cancelSchedule failed', err)
+    }
+  }, [])
+
+  // A schedule that's mid-send is just the account's current broadcast — stop it.
+  const stopSchedule = useCallback(async (_id: string) => {
+    const account = ref.current.account
+    try {
+      await window.api.stopBroadcast(account)
+    } catch (err) {
+      console.error('stopSchedule failed', err)
+    }
+  }, [])
 
   const newList = useCallback(() => patch({ editor: { id: null, name: '', groupIds: [] } }), [patch])
 
@@ -466,8 +551,13 @@ export function useApp(): AppCtx {
     openPreview,
     closePreview,
     confirmSend,
+    stopSend,
     closeSend,
     viewInHistory,
+    onScheduleAt,
+    scheduleBroadcast,
+    cancelSchedule,
+    stopSchedule,
     newList,
     editList,
     cancelEditor,

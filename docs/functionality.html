@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root{
+    --orange:#FFA103; --orange-ink:#B37302; --orange-soft:#FFF4DD;
+    --ink:#161513; --bg:#FAFAF8; --surface:#FFFFFF; --line:#EDECE8; --line-strong:#DEDCD6;
+    --muted:#918F8A; --sub:#5E5C57; --text2:#38362F;
+    --green:#20A968; --green-ink:#0F7A4B; --green-soft:#E7F6EF;
+    --amber:#E7A523; --amber-ink:#8A5E00; --red:#E45757; --red-ink:#B02C2C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Geist','Helvetica Neue',Arial,system-ui,sans-serif;color:var(--ink);font-size:10.6pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{padding:0 2mm}
+  h1{font-size:23pt;font-weight:700;letter-spacing:-.02em;margin:0 0 4pt}
+  h2{font-size:14.5pt;font-weight:700;margin:18pt 0 7pt;padding-bottom:4pt;border-bottom:2px solid var(--orange)}
+  h3{font-size:11.5pt;font-weight:700;margin:12pt 0 3pt;color:var(--text2)}
+  p{margin:0 0 7pt;color:var(--text2)}
+  ul{margin:0 0 8pt;padding-left:16pt} li{margin:0 0 4pt;color:var(--text2)}
+  ol{margin:0 0 8pt;padding-left:18pt} ol li{margin:0 0 4pt;color:var(--text2)}
+  strong{color:var(--ink)}
+  .lead{font-size:11pt;color:var(--sub)}
+  .cover{display:flex;align-items:center;gap:14px;padding-bottom:12pt;border-bottom:1px solid var(--line);margin-bottom:6pt}
+  .cover img{width:46px;height:46px}
+  .cover .t1{font-size:13pt;font-weight:700;line-height:1.15}
+  .cover .t2{font-size:9.5pt;color:var(--muted)}
+  .badge{display:inline-block;font-size:8pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--orange-ink);background:var(--orange-soft);border:1px solid var(--orange);border-radius:20px;padding:2pt 8pt}
+  .foot{color:var(--muted);font-size:8pt}
+  table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;font-size:9.6pt}
+  th{background:#F3F2EE;text-align:left;padding:6pt 8pt;border:1px solid var(--line-strong);font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em;color:var(--sub)}
+  td{padding:6pt 8pt;border:1px solid var(--line);vertical-align:top;color:var(--text2)}
+  td strong{color:var(--ink)}
+  .note{background:var(--green-soft);border:1px solid #BBE6CF;border-radius:8px;padding:9pt 12pt;margin:8pt 0;font-size:10pt;color:var(--green-ink)}
+  .tip{background:var(--orange-soft);border:1px solid var(--orange);border-radius:8px;padding:9pt 12pt;margin:8pt 0;font-size:10pt}
+  .tip b{color:var(--orange-ink)}
+  .warn{background:#FBF2DA;border:1px solid var(--amber);border-radius:8px;padding:9pt 12pt;margin:8pt 0;font-size:10pt;color:var(--amber-ink)}
+  .num{display:inline-block;width:19px;height:19px;border-radius:50%;background:var(--orange);color:#1a1205;font-weight:700;font-size:9pt;text-align:center;line-height:19px;margin-right:6px}
+  .avoidbreak{break-inside:avoid} h2,h3{break-after:avoid}
+  .pagebreak{break-before:page}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="cover">
+    <img src="{{LOGO}}" alt="CipherSchools" />
+    <div style="flex:1">
+      <div class="t1">CipherSchools</div>
+      <div class="t2">WhatsApp Broadcast Tool</div>
+    </div>
+    <div style="text-align:right">
+      <span class="badge">Functionality &amp; How to Use</span><br/>
+      <span class="foot">Plain-language · Updated 17 November 2026</span>
+    </div>
+  </div>
+
+  <h1>Functionality &amp; How to Use</h1>
+  <p class="lead">A simple, complete guide to what the app does and how to use it day to day — written so anyone can follow it. Every feature, every screen, and the handful of good habits that keep your WhatsApp account safe.</p>
+
+  <h2>1. What it does, in plain words</h2>
+  <p>You write one message, choose a saved list of WhatsApp groups, and the app posts that message into every group in the list for you — one group at a time, with natural pauses in between — exactly as you would by hand, just automatically. It runs on your own computer, keeps everything local, and costs nothing.</p>
+  <div class="tip"><b>Think of it as</b> a careful assistant sitting at your WhatsApp Web, pasting your note into each group and pausing a moment between each so it looks natural — then handing you a checklist of what went out.</div>
+
+  <h2>2. The five screens</h2>
+  <table class="avoidbreak">
+    <tr><th>Screen</th><th>What you do there</th></tr>
+    <tr><td><strong>Send Broadcast</strong></td><td>Pick a list, type your message, optionally attach one image or PDF, preview, and send.</td></tr>
+    <tr><td><strong>Manage Lists</strong></td><td>Create, edit, delete and reuse named lists of groups; search groups; choose a default list.</td></tr>
+    <tr><td><strong>Manage Groups</strong></td><td>See every synced group, rename them for clarity, and refresh the list from WhatsApp.</td></tr>
+    <tr><td><strong>Send History</strong></td><td>A searchable log of past broadcasts, with per-group "delivered / failed" status.</td></tr>
+    <tr><td><strong>Account Setup</strong></td><td>Link an account by scanning a QR code, see its status, and log out.</td></tr>
+  </table>
+  <p>At the top-left you switch between your <strong>Business</strong> and <strong>Personal</strong> WhatsApp — each keeps its own separate groups, lists, history and login.</p>
+
+  <h2>3. First-time setup (once per account)</h2>
+  <ol>
+    <li><span class="num">1</span><strong>Link.</strong> Open <strong>Account Setup</strong>, pick Business or Personal, and scan the QR with your phone (WhatsApp &rarr; Settings &rarr; Linked Devices &rarr; Link a Device).</li>
+    <li><span class="num">2</span><strong>Sync groups.</strong> Go to <strong>Manage Groups</strong> and the app pulls in every WhatsApp group that account belongs to. Rename any for clarity.</li>
+    <li><span class="num">3</span><strong>Build lists.</strong> In <strong>Manage Lists</strong>, create the lists you'll reuse (e.g. "Current Semester", "Weekend Batches"). Pick a default, and you're ready.</li>
+  </ol>
+  <div class="note">Your login is saved, so after a clean quit you won't need to scan the QR again next time — the app reconnects on its own.</div>
+
+  <h2>4. Sending a broadcast (the main task)</h2>
+  <ol>
+    <li><span class="num">1</span><strong>Choose a list</strong> from the dropdown (your default is already selected). It shows how many groups it will reach.</li>
+    <li><span class="num">2</span><strong>Type your message</strong>, and optionally attach <strong>one image or one PDF</strong> (not both, no video). Your text becomes the caption under the image.</li>
+    <li><span class="num">3</span><strong>Preview &amp; send.</strong> The app shows the exact message and the full list of groups it will post to. <strong>Nothing sends until you confirm</strong> — this is your safety check against wrong content.</li>
+    <li><span class="num">4</span><strong>Watch it run.</strong> It posts to each group one at a time, pausing naturally between each, and shows live progress. At the end you get a summary: "N delivered, M failed."</li>
+    <li><span class="num">5</span><strong>Done.</strong> The whole broadcast is saved to <strong>Send History</strong> with per-group detail you can search any time.</li>
+  </ol>
+
+  <h2>5. Managing your lists</h2>
+  <table class="avoidbreak">
+    <tr><th>Action</th><th>How</th></tr>
+    <tr><td><strong>Create a list</strong></td><td>Manage Lists &rarr; <strong>New list</strong> &rarr; name it, tick the groups, Save.</td></tr>
+    <tr><td><strong>Find a group fast</strong></td><td>Use the <strong>search box</strong> above the group checklist to filter by name (upper/lower case doesn't matter).</td></tr>
+    <tr><td><strong>Edit a list (add/remove groups)</strong></td><td>Click <strong>Edit</strong> on the list card &rarr; tick to add, <strong>untick to remove</strong> &rarr; Save.</td></tr>
+    <tr><td><strong>Delete a list</strong></td><td>Click the <strong>&times;</strong> on the list card &rarr; confirm. ("All Groups" can't be deleted — it always mirrors your full group list.)</td></tr>
+    <tr><td><strong>Set the default list</strong></td><td>Click <strong>Set as default</strong> on any list — it's then pre-selected when you go to send.</td></tr>
+  </table>
+
+  <h2>6. Switching or removing an account</h2>
+  <p>In <strong>Account Setup</strong>, <strong>Log out</strong> (or <strong>Remove</strong>) an account to end its WhatsApp session. This also <strong>clears that account's saved groups, lists and history</strong>, so if you later link a different WhatsApp account you start clean with no leftover lists from the old one.</p>
+
+  <div class="pagebreak"></div>
+  <h2>7. Staying safe — good habits</h2>
+  <p>The app automates something that's normally manual. The same rules that keep manual bulk-messaging safe apply here — the app already follows most of them for you.</p>
+  <table class="avoidbreak">
+    <tr><th>Practice</th><th>Why it matters</th></tr>
+    <tr><td><strong>Keep lists to ~30–35 groups</strong></td><td>Smaller, sensible broadcasts are far less likely to be flagged than one huge blast. Split large audiences into several lists.</td></tr>
+    <tr><td><strong>Leave a gap between lists</strong></td><td>If you send to more than one list, wait a bit between them rather than firing them back-to-back.</td></tr>
+    <tr><td><strong>Only message groups you're in</strong></td><td>Never cold or unknown groups — only the batches you already belong to.</td></tr>
+    <tr><td><strong>Keep volume modest</strong></td><td>A few broadcasts a day, not constant blasting.</td></tr>
+    <tr><td><strong>Human-like timing (built in)</strong></td><td>The app already waits a random 8–20 seconds between sends, with an occasional longer 25–45 second pause — so the rhythm looks human, not like a bot.</td></tr>
+  </table>
+  <div class="warn"><b>Honest note on risk:</b> automating WhatsApp Web isn't officially sanctioned by WhatsApp, and WhatsApp can restrict <em>any</em> account doing high-volume group messaging — manually or automatically. This tool doesn't add a new risk; it speeds up what you'd do by hand. The habits above keep that risk low and are management-approved.</div>
+
+  <h2>8. If something goes wrong</h2>
+  <table class="avoidbreak">
+    <tr><th>Situation</th><th>What the app does / what to do</th></tr>
+    <tr><td>One group fails to receive</td><td>It's marked "failed" in red with a reason — and the run <strong>keeps going</strong> to every other group. You can re-send to just that group later.</td></tr>
+    <tr><td>WhatsApp Web reloads mid-send</td><td>The app waits for it to come back and <strong>retries that group automatically</strong>, so a hiccup doesn't drop the batch.</td></tr>
+    <tr><td>Session shows "needs re-linking"</td><td>Click <strong>Re-link</strong> and scan the QR — under a minute. Your groups and lists are kept.</td></tr>
+    <tr><td>Always quit cleanly</td><td>Close the app normally (don't force-quit). A clean quit saves your login so you don't have to re-scan next time.</td></tr>
+  </table>
+
+  <h2>9. Privacy at a glance</h2>
+  <div class="note"><strong>Everything stays on your machine.</strong> Your WhatsApp login, your group names, your lists and your send history are stored locally on the computer running the app. Nothing is uploaded to CipherSchools servers or any third-party service, and there's no cost. Each ops member runs their own private copy.</div>
+
+  <div class="foot" style="margin-top:14pt;border-top:1px solid var(--line);padding-top:6pt">CipherSchools · WhatsApp Broadcast Tool — Functionality &amp; How to Use. Internal document.</div>
+</div>
+</body>
+</html>

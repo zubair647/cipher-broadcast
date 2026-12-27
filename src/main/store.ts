@@ -20,6 +20,7 @@ function emptyAccount(label: string): AccountData {
     // A default "All Groups" list is always maintained (PRD FR3).
     lists: [{ id: allGroupsId, name: 'All Groups', group_ids: [] }],
     history: [],
+    schedules: [],
     defaultListId: allGroupsId
   }
 }
@@ -71,6 +72,7 @@ export class Store {
           const allGroups = lists.find((l) => l.name === 'All Groups')
           merged[k].defaultListId = (allGroups || lists[0])?.id
         }
+        if (!Array.isArray(merged[k].schedules)) merged[k].schedules = []
       }
       return merged
     } catch (err) {

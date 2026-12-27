@@ -12,6 +12,9 @@ export const IPC = {
   deleteList: 'lists:delete',
   setDefaultList: 'lists:setDefault',
   sendBroadcast: 'send:broadcast',
+  stopBroadcast: 'send:stop',
+  scheduleBroadcast: 'schedule:create',
+  cancelSchedule: 'schedule:cancel',
   pickFile: 'dialog:pickFile',
   openExternal: 'shell:openExternal',
 
@@ -20,5 +23,6 @@ export const IPC = {
   onStatus: 'wa:status',
   onSendProgress: 'send:progress',
   onSendDone: 'send:done',
-  onDataReset: 'app:dataReset'
+  onDataReset: 'app:dataReset',
+  onScheduleUpdate: 'schedule:update'
 } as const
